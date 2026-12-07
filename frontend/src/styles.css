@@ -222,6 +222,19 @@ textarea.input { resize: vertical; min-height: 70px; }
 .lh-tag { font-size: 13px; font-weight: 600; margin-top: 6px; }
 .lh-notes { display: flex; justify-content: space-between; gap: 10px; background: #e8f0fb; border: 1px solid #b8cdea; border-radius: 4px; padding: 4px 8px; font-size: 11.5px; margin-top: 8px; font-weight: 600; }
 .lh-bottom { position: absolute; left: 12mm; right: 12mm; bottom: 8mm; text-align: center; border-top: 2px solid #0d47a1; padding-top: 6px; font-size: 12px; font-weight: 600; }
+.doc-page.cert { width: 215.9mm; min-height: 330.2mm; height: 330.2mm; display: flex; flex-direction: column; padding: 9mm 13mm 8mm; overflow: hidden; }
+.cert-main { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; min-height: 0; }
+.doc-page.cert .lh-bottom { position: static; margin-top: 4mm; }
+.doc-page.cert .cert-title { font-size: 26px; margin: 10px 0 4px; }
+.doc-page.cert .cert-meta { font-size: 15px; }
+.doc-page.cert .cert-body { font-size: 15px; line-height: 1.95; }
+.doc-page.cert .cert-grid { font-size: 14.5px; margin-top: 0; }
+.doc-page.cert .cert-grid td { padding: 10px 10px; }
+.doc-page.cert .cert-strata { font-size: 13.5px; }
+.doc-page.cert .cert-strata th, .doc-page.cert .cert-strata td { padding: 6px 8px; }
+.cert-two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.cert-remarks { font-size: 14px; line-height: 1.7; }
+.cert-sign { display: flex; justify-content: space-between; align-items: flex-end; }
 .cert-title { text-align: center; font-size: 22px; font-weight: 800; color: #b71c1c; text-decoration: underline; margin: 14px 0 10px; }
 .cert-meta { display: flex; justify-content: space-between; font-weight: 700; margin-top: 12px; color: #b71c1c; }
 .cert-body { font-size: 13.5px; line-height: 1.75; text-align: justify; }
@@ -295,3 +308,20 @@ textarea.input { resize: vertical; min-height: 70px; }
 .login .brand-sub small { color: var(--muted); }
 
 .scan-box { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding: 12px; margin-bottom: 14px; border: 1.5px dashed #90b4e6; border-radius: 10px; background: #f3f8ff; }
+
+/* Print: always the full desktop layout, certificate on one F4 sheet (phones would otherwise print the mobile layout). */
+@media print {
+  @page f4 { size: 215.9mm 330.2mm; margin: 0; }
+  html, body, #root, .app, .main, .content { height: auto !important; min-height: 0 !important; padding-bottom: 0 !important; }
+  .split.side > :not(:first-child) { display: none !important; }
+  .doc-page.cert { page: f4; break-after: avoid; break-inside: avoid; width: 215.9mm !important; height: 329.5mm !important; min-height: 0 !important; zoom: 1 !important; padding: 9mm 13mm 8mm !important; }
+  .doc-page .lh-side { flex-basis: 130px !important; }
+  .doc-page .lh-side svg, .doc-page .lh-side img { width: 130px !important; height: auto !important; }
+  .doc-page .lh-brand .big { font-size: 54px !important; }
+  .doc-page .lh-brand .big span { font-size: 34px !important; }
+  .doc-page .cert-two { grid-template-columns: 1fr 1fr !important; }
+}
+@media screen and (max-width: 860px) {
+  .doc-page.cert { width: 100%; height: auto; min-height: auto; }
+  .cert-two { grid-template-columns: 1fr; }
+}

@@ -40,47 +40,52 @@ const LBL = [
   ['केसिंग पाइप', 'casing'], ['रिग घंटे', 'rig_hours'],
   ['डेवलपमेंट घंटे', 'dev_hours'], ['स्थिर जल स्तर', 'static_level'],
   ['समर्सिबल सेटअप', 'submersible_setup', (v, c) => [v, c.pump_details].filter(Boolean).join(' · ')], ['जल प्रवाह', 'water_flow'],
-  ['डीलर', 'dealer_name'], ['ऑपरेटर', 'operator_name'],
   ['पानी की गुणवत्ता', 'water_quality'], ['GPS', 'lat', (v, c) => v ? `${Number(v).toFixed(4)}, ${Number(c.lng).toFixed(4)}` : ''],
+  ['ऑपरेटर', 'operator_name'],
 ]
 
-/** Full A4 Jal Kshamta Pramaan Patra. */
+/** Jal Kshamta Pramaan Patra — laid out to fill one F4 (8.5 × 13 in) sheet. */
 export function CertificateDoc({ c, b, verifyUrl }) {
   const cells = LBL.map(([l, k, fmt]) => [l, fmt ? fmt(c[k], c) : c[k]])
   const pairs = []
   for (let i = 0; i < cells.length; i += 2) pairs.push([cells[i], cells[i + 1]])
   return (
-    <div className="doc-page">
+    <div className="doc-page cert">
       <div className="watermark">जलधारा</div>
       <LetterheadTop b={b} />
-      <div className="cert-meta"><span>क्रमांक {c.cert_no}</span><span>दिनांक {dmy(c.cert_date, 'hi')}</span></div>
-      <div className="cert-title">जल क्षमता प्रमाण पत्र</div>
-      <div className="cert-body">
-        प्रमाणित किया जाता है कि श्री <b>{c.c_name}</b>{c.c_father && <>, पिता <b>{c.c_father}</b></>}{c.c_caste && <>, जाति <b>{c.c_caste}</b></>},
-        निवासी ग्राम <b>{c.c_village}</b>{c.c_block && <>, ब्लॉक <b>{c.c_block}</b></>}{c.c_district && <>, जिला <b>{c.c_district}</b></>}{c.c_state && <>, राज्य <b>{c.c_state}</b></>} के
-        {c.khasra_no && <> खसरा क्र. <b>{c.khasra_no}</b> पर</>} हमारे द्वारा दिनांक <b>{dmy(c.cert_date, 'hi')}</b> को बोरवेल खनन एवं जल परीक्षण किया गया, जिसका विवरण निम्न है —
-      </div>
-      <table className="cert-grid"><tbody>
-        {pairs.map(([a, z], i) => <tr key={i}><td>{a[0]}</td><td><b>{a[1] || '—'}</b></td><td>{z?.[0]}</td><td><b>{z?.[1] || '—'}</b></td></tr>)}
-      </tbody></table>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 12 }}>
+      <div className="cert-main">
         <div>
-          <div className="bold" style={{ marginBottom: 4 }}>बोरवेल स्ट्रेटा (मिट्टी की परतें)</div>
-          <table className="cert-strata"><thead><tr><th>से (फीट)</th><th>तक (फीट)</th><th>स्तर</th></tr></thead>
-            <tbody>{(c.strata || []).map((s, i) => <tr key={i}><td>{s.from}</td><td>{s.to}</td><td>{s.layer}</td></tr>)}
-              {!(c.strata || []).length && <tr><td colSpan={3}>—</td></tr>}</tbody></table>
+          <div className="cert-meta"><span>क्रमांक {c.cert_no}</span><span>दिनांक {dmy(c.cert_date, 'hi')}</span></div>
+          <div className="cert-title">जल क्षमता प्रमाण पत्र</div>
         </div>
-        <div>
-          <div className="bold" style={{ marginBottom: 4 }}>टिप्पणी</div>
-          <div style={{ fontSize: 13, lineHeight: 1.6 }}>{c.remarks}</div>
+        <div className="cert-body">
+          प्रमाणित किया जाता है कि श्री <b>{c.c_name}</b>{c.c_father && <>, पिता <b>{c.c_father}</b></>}{c.c_caste && <>, जाति <b>{c.c_caste}</b></>},
+          निवासी ग्राम <b>{c.c_village}</b>{c.c_block && <>, ब्लॉक <b>{c.c_block}</b></>}{c.c_district && <>, जिला <b>{c.c_district}</b></>}{c.c_state && <>, राज्य <b>{c.c_state}</b></>} के
+          {c.khasra_no && <> खसरा क्र. <b>{c.khasra_no}</b> पर</>} हमारे द्वारा दिनांक <b>{dmy(c.cert_date, 'hi')}</b> को बोरवेल खनन एवं जल परीक्षण किया गया, जिसका विवरण निम्न है —
+        </div>
+        <table className="cert-grid"><tbody>
+          {pairs.map(([a, z], i) => z
+            ? <tr key={i}><td>{a[0]}</td><td><b>{a[1] || '—'}</b></td><td>{z[0]}</td><td><b>{z[1] || '—'}</b></td></tr>
+            : <tr key={i}><td>{a[0]}</td><td colSpan={3}><b>{a[1] || '—'}</b></td></tr>)}
+        </tbody></table>
+        <div className="cert-two">
+          <div>
+            <div className="bold" style={{ marginBottom: 4 }}>बोरवेल स्ट्रेटा (मिट्टी की परतें)</div>
+            <table className="cert-strata"><thead><tr><th>से (फीट)</th><th>तक (फीट)</th><th>स्तर</th></tr></thead>
+              <tbody>{(c.strata || []).map((s, i) => <tr key={i}><td>{s.from}</td><td>{s.to}</td><td>{s.layer}</td></tr>)}
+                {!(c.strata || []).length && <tr><td colSpan={3}>—</td></tr>}</tbody></table>
+          </div>
+          <div>
+            <div className="bold" style={{ marginBottom: 4 }}>टिप्पणी</div>
+            <div className="cert-remarks">{c.remarks}</div>
+          </div>
+        </div>
+        <div className="cert-sign">
+          <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 600, color: '#0d47a1' }}>💧🤲<br />{b.slogan_hi}</div>
+          <div style={{ textAlign: 'center', fontSize: 10 }}>{verifyUrl && <QR text={verifyUrl} size={96} />}<br />QR · verify + video</div>
+          <div style={{ textAlign: 'center', fontWeight: 700, fontSize: 14 }}><br /><br />वास्ते/<br />{b.business_name_hi?.replace('&', 'एण्ड')}</div>
         </div>
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 22 }}>
-        <div style={{ textAlign: 'center', fontSize: 12, fontWeight: 600, color: '#0d47a1' }}>💧🤲<br />{b.slogan_hi}</div>
-        <div style={{ textAlign: 'center', fontSize: 10 }}>{verifyUrl && <QR text={verifyUrl} size={92} />}<br />QR · verify + video</div>
-        <div style={{ textAlign: 'center', fontWeight: 700, fontSize: 13 }}><br /><br />वास्ते/<br />{b.business_name_hi?.replace('&', 'एण्ड')}</div>
-      </div>
-      <div style={{ height: 50 }} />
       <LetterheadBottom b={b} />
     </div>
   )
