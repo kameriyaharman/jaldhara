@@ -7,6 +7,24 @@ function scan_api_key(): string {
     return (string) (getenv('ANTHROPIC_API_KEY') ?: cfg('anthropic_api_key', ''));
 }
 
+/** Find an existing customer (sale) or supplier (purchase) by mobile, then by exact name. */
+function scan_match(string $kind, string $name, string $mobile): ?array {
+    $table = $kind === 'sale' ? 'customers' : 'suppliers';
+    $mob = substr(preg_replace('~\D~', '', $mobile), -10);
+    $name = trim($name);
+    $m = null;
+    if (strlen($mob) === 10) $m = row("SELECT id, name FROM $table WHERE RIGHT(REPLACE(mobile,' ',''),10)=? LIMIT 1", [$mob]);
+    if (!$m && $name !== '') $m = row("SELECT id, name FROM $table WHERE LOWER(name)=LOWER(?) LIMIT 1", [$name]);
+    return $m ?: null;
+}
+
+// Used by the free on-phone OCR scan: the phone reads the bill, the server only matches the party.
+route('POST', '/scan/match', function () {
+    require_user();
+    $in = input();
+    return ['match' => scan_match(($in['kind'] ?? '') === 'sale' ? 'sale' : 'purchase', (string) ($in['name'] ?? ''), (string) ($in['mobile'] ?? ''))];
+});
+
 route('GET', '/scan/status', function () {
     require_user();
     return ['enabled' => scan_api_key() !== '' && is_file(__DIR__ . '/../vendor/autoload.php')];
@@ -116,14 +134,7 @@ TXT;
     unset($l);
     if (!preg_match('~^\d{4}-\d{2}-\d{2}$~', $out['bill_date'])) $out['bill_date'] = '';
 
-    // Match the party to an existing customer / supplier.
-    $mob = substr(preg_replace('~\D~', '', $out['party_mobile']), -10);
-    $name = trim($out['party_name']);
-    $table = $kind === 'sale' ? 'customers' : 'suppliers';
-    $match = null;
-    if (strlen($mob) === 10) $match = row("SELECT id, name FROM $table WHERE RIGHT(REPLACE(mobile,' ',''),10)=? LIMIT 1", [$mob]);
-    if (!$match && $name !== '') $match = row("SELECT id, name FROM $table WHERE LOWER(name)=LOWER(?) LIMIT 1", [$name]);
-    $out['match'] = $match;
+    $out['match'] = scan_match($kind, $out['party_name'], $out['party_mobile']);
     $out['file'] = 'files/' . $tok;
     return $out;
 });

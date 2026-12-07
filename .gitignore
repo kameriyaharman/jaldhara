@@ -7,3 +7,4 @@ api/config.php
 *.log
 .DS_Store
 api/vendor/
+frontend/public/ocr/
