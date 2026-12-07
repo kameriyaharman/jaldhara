@@ -8,7 +8,8 @@ RUN npm run build
 
 FROM php:8.3-apache
 RUN docker-php-ext-install pdo_mysql \
- && a2enmod rewrite headers \
+ && a2dismod -f mpm_event mpm_worker || true \
+ && a2enmod mpm_prefork rewrite headers \
  && sed -ri 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf \
  && { echo 'upload_max_filesize=16M'; echo 'post_max_size=16M'; echo 'max_execution_time=120'; echo 'memory_limit=256M'; echo 'expose_php=Off'; echo 'display_errors=Off'; echo 'log_errors=On'; } > /usr/local/etc/php/conf.d/jaldhara.ini
 WORKDIR /var/www/html
