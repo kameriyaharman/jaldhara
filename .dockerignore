@@ -4,3 +4,4 @@ build
 uploads
 api/config.php
 .git
+api/vendor

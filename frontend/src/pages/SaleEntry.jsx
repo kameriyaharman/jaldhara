@@ -6,6 +6,7 @@ import { Chips, ErrorBox, Input, Loading, Select, Text, useMasters, useSettings,
 import { TopBar } from '../components/Layout'
 import { CustomerPicker } from '../components/CustomerForm'
 import LinesEditor, { blankLine, computeTotals, loadItems, TotalsBox } from '../components/LinesEditor'
+import ScanBill, { scanLines } from '../components/ScanBill'
 
 /** Split a depth into slab lines, e.g. 280 ft of 6.5" → 0–200 @95, 200–280 @110. */
 function drillingLines(size, depth, slabs, hsn, gst) {
@@ -66,6 +67,19 @@ export default function SaleEntry() {
     setLines([...dl, ...lines.filter((l) => !l.drill && l.description)].concat(lines.some((l) => !l.drill && l.description) ? [] : [blankLine()]))
   }
 
+  const onScan = (r) => {
+    const ls = scanLines(r)
+    setS((x) => ({ ...x, sale_date: r.bill_date || x.sale_date, bill_type: r.bill_type || x.bill_type, notes: [x.notes, r.notes].filter(Boolean).join('\n') }))
+    setLines(ls)
+    if (Number(r.paid_amount) > 0) setPay((x) => ({ ...x, Cash: String(r.paid_amount) }))
+    if (r.match) get('/customers/' + r.match.id).then(setCust).catch(() => {})
+    const calc = computeTotals(ls, r.bill_type).total
+    const off = Number(r.total) > 0 && Math.abs(calc - Number(r.total)) > 1
+    toast(!r.match && r.party_name ? `${ls.length} item bhar gaye — customer "${r.party_name}${r.party_mobile ? ' ' + r.party_mobile : ''}" list me nahi mila, chunein ya naya banayein`
+      : off ? `${ls.length} item bhar gaye — bill total ${inr(r.total)} hai, hisab ${inr(calc)} aa raha, check karein` : `${ls.length} item bhar gaye ✓ check karke save karein`,
+      off || (!r.match && r.party_name) ? 'err' : undefined)
+  }
+
   const save = async (status) => {
     if (!cust) return setErr('Customer chunein')
     setBusy(true); setErr('')
@@ -88,6 +102,7 @@ export default function SaleEntry() {
       <TopBar title={id ? `Edit ${s.bill_no}` : est ? 'Estimate / quotation' : 'Sales entry — borewell + pump'} sub="Drilling, casing, pump, cable & fittings" />
       <div className="content">
         <div className="card">
+          {!id && <ScanBill kind="sale" onResult={onScan} />}
           <div className="grid g4">
             <div style={{ gridColumn: 'span 2' }}><CustomerPicker value={cust} onChange={setCust} /></div>
             <Input label="Date" type="date" value={s.sale_date} onChange={set('sale_date')} />

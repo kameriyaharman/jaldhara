@@ -6,6 +6,7 @@ import { ErrorBox, Input, Loading, Select, Text, useToast } from '../components/
 import { TopBar } from '../components/Layout'
 import LinesEditor, { blankLine, computeTotals, loadItems, TotalsBox } from '../components/LinesEditor'
 import VideoUpload from '../components/VideoUpload'
+import ScanBill, { scanLines } from '../components/ScanBill'
 
 export default function PurchaseEntry() {
   const { id } = useParams()
@@ -29,6 +30,21 @@ export default function PurchaseEntry() {
   }, [id])
   const t = useMemo(() => computeTotals(lines, p?.bill_type), [lines, p?.bill_type])
 
+  const onScan = (r) => {
+    const ls = scanLines(r)
+    setP((x) => ({
+      ...x, supplier_name: r.match?.name || r.party_name || x.supplier_name, supplier_id: r.match?.id || null,
+      supplier_bill_no: r.bill_no || x.supplier_bill_no, purchase_date: r.bill_date || x.purchase_date,
+      bill_type: r.bill_type || x.bill_type, photo: r.file, notes: [x.notes, r.notes].filter(Boolean).join('\n'),
+    }))
+    setLines(ls)
+    if (Number(r.paid_amount) > 0) setPaid((x) => ({ ...x, amount: String(r.paid_amount) }))
+    const calc = computeTotals(ls, r.bill_type).total
+    toast(Number(r.total) > 0 && Math.abs(calc - Number(r.total)) > 1
+      ? `${ls.length} item bhar gaye — bill total ${inr(r.total)} hai, hisab ${inr(calc)} aa raha, ek baar check karein` : `${ls.length} item bhar gaye ✓ check karke save karein`,
+      Number(r.total) > 0 && Math.abs(calc - Number(r.total)) > 1 ? 'err' : undefined)
+  }
+
   const save = async () => {
     setBusy(true); setErr('')
     try {
@@ -46,6 +62,7 @@ export default function PurchaseEntry() {
       <div className="content">
         <div className="split">
           <div className="card">
+            {!id && <ScanBill kind="purchase" onResult={onScan} />}
             <div className="grid g3">
               <div className="field"><span>Supplier</span>
                 <input className="input" list="suppliers" value={p.supplier_name ?? ''} placeholder="Supplier ka naam"

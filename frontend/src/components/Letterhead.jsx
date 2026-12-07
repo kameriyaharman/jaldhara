@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { fileUrl } from '../lib/api'
 import { dmy } from '../lib/format'
+import { RigArt, PumpArt } from './SideArt'
 
 export function QR({ text, size = 96 }) {
   const [src, setSrc] = useState('')
@@ -15,10 +16,14 @@ export function LetterheadTop({ b }) {
   return (
     <>
       <div className="lh-top"><div>GST- {b.gstin}<br />MSME - {b.msme}</div><div style={{ textAlign: 'right' }}>📞 {b.mobiles}</div></div>
-      <div className="lh-brand">
-        <div className="big">जलधारा<span>बोरवेल्स & पम्प</span></div>
-        <div className="latin">J A L D H A R A</div>
-        <div className="lh-tag">{b.tagline_hi}</div>
+      <div className="lh-head">
+        <div className="lh-side">{b.side_image_left ? <img src={fileUrl(b.side_image_left)} alt="" /> : <RigArt />}</div>
+        <div className="lh-brand">
+          <div className="big">जलधारा<span>बोरवेल्स & पम्प</span></div>
+          <div className="latin">J A L D H A R A</div>
+          <div className="lh-tag">{b.tagline_hi}</div>
+        </div>
+        <div className="lh-side">{b.side_image_right ? <img src={fileUrl(b.side_image_right)} alt="" /> : <PumpArt />}</div>
       </div>
       <div className="lh-notes"><span>● {b.note1_hi}</span><span>● {b.note2_hi}</span></div>
     </>

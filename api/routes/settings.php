@@ -100,5 +100,5 @@ route('GET', '/public/pay/{t}', function ($t) {
 function public_business(): array {
     $s = all_settings();
     return array_intersect_key($s, array_flip(['business_name', 'business_name_hi', 'short_place', 'gstin', 'msme', 'address_hi', 'address_en', 'mobiles', 'tagline_hi',
-        'note1_hi', 'note2_hi', 'slogan_hi', 'upi_id', 'upi_name', 'bank_details', 'letterhead_image', 'state', 'state_code', 'bill_terms']));
+        'note1_hi', 'note2_hi', 'slogan_hi', 'upi_id', 'upi_name', 'bank_details', 'letterhead_image', 'side_image_left', 'side_image_right', 'state', 'state_code', 'bill_terms']));
 }

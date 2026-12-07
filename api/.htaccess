@@ -3,12 +3,14 @@ Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
   # Pass Authorization header through to PHP (needed on many shared hosts)
+  # Libraries are never served directly
+  RewriteRule ^vendor/ - [F,L]
   RewriteCond %{HTTP:Authorization} .
   RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^ index.php [QSA,L]
 </IfModule>
-<FilesMatch "^(config\.php|config\.sample\.php|schema\.sql|cron\.php)$">
+<FilesMatch "^(config\.php|config\.sample\.php|schema\.sql|cron\.php|composer\.json|composer\.lock)$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>

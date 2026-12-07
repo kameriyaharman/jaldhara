@@ -15,4 +15,6 @@ return [
     'cron_key' => 'change-this-secret',
     // Optional: where uploaded videos/photos are stored (default: ../uploads next to api/)
     // 'upload_dir' => '/home/USER/jaldhara-uploads',
+    // Optional: Claude API key for 'Bill scan' (photo → entry). Get it from console.anthropic.com
+    // 'anthropic_api_key' => 'sk-ant-...',
 ];

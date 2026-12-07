@@ -23,6 +23,8 @@ function default_settings(): array {
         'bank_details' => '',
         'bill_terms' => 'Pump warranty 1 year · cable as per company',
         'letterhead_image' => '',
+        'side_image_left' => '',
+        'side_image_right' => '',
         'prefix_sale' => 'JB/S/',
         'prefix_estimate' => 'JB/E/',
         'prefix_job' => 'JB-',

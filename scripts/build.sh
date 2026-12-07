@@ -6,6 +6,8 @@ OUT="$ROOT/build/public_html"
 rm -rf "$ROOT/build" && mkdir -p "$OUT/uploads"
 ( cd "$ROOT/frontend" && npm ci --no-audit --no-fund && npm run build )
 cp -r "$ROOT/frontend/dist/." "$OUT/"
+# PHP libraries for bill scan (Claude). Needs composer on the build machine.
+( cd "$ROOT/api" && composer install --no-dev --no-interaction --optimize-autoloader )
 rsync -a --exclude config.php "$ROOT/api/" "$OUT/api/"
 cp "$ROOT/public/.htaccess" "$OUT/.htaccess"
 cp "$ROOT/public/uploads.htaccess" "$OUT/uploads/.htaccess"

@@ -1,0 +1,10 @@
+{
+  "name": "jaldhara/crm-api",
+  "description": "Jaldhara CRM API — only needed for bill scanning (Claude vision)",
+  "require": {
+    "php": ">=8.1",
+    "anthropic-ai/sdk": "^1",
+    "guzzlehttp/guzzle": "^7"
+  },
+  "config": { "optimize-autoloader": true }
+}

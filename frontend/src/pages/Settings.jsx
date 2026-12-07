@@ -109,8 +109,10 @@ export default function Settings({ user }) {
               <Input label="Job prefix" value={f.prefix_job} onChange={set('prefix_job')} />
               <Input label="Certificate prefix" value={f.prefix_cert} onChange={set('prefix_cert')} />
             </div>
-            <div className="mt" style={{ maxWidth: 360 }}>
+            <div className="grid g3 mt">
               <VideoUpload label="Scanned letterhead header (optional — image upload karein to certificate par yahi chhapega)" accept="image/*" value={f.letterhead_image} onChange={set('letterhead_image')} />
+              <VideoUpload label="Left side photo — borewell machine (khaali chhodein to default chitra)" accept="image/*" value={f.side_image_left} onChange={set('side_image_left')} />
+              <VideoUpload label="Right side photo — motor pump (khaali chhodein to default chitra)" accept="image/*" value={f.side_image_right} onChange={set('side_image_right')} />
             </div>
             {saveBtn}
           </div>
