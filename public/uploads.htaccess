@@ -1,0 +1,2 @@
+# Uploaded videos/photos are served only through api/files/<token>
+Require all denied

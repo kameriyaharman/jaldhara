@@ -1,0 +1,23 @@
+# Jaldhara CRM API (Apache / LiteSpeed shared hosting)
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Pass Authorization header through to PHP (needed on many shared hosts)
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^ index.php [QSA,L]
+</IfModule>
+<FilesMatch "^(config\.php|config\.sample\.php|schema\.sql|cron\.php)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
+</FilesMatch>
+<IfModule mod_php.c>
+  php_value upload_max_filesize 16M
+  php_value post_max_size 16M
+  php_value max_execution_time 120
+</IfModule>

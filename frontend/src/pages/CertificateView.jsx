@@ -1,0 +1,49 @@
+import { Link, useParams } from 'react-router-dom'
+import { get, post } from '../lib/api'
+import { ErrorBox, Loading, openLink, useLoad, useSettings, useToast } from '../components/ui'
+import { TopBar } from '../components/Layout'
+import { CertificateDoc } from '../components/Letterhead'
+import { fileUrl } from '../lib/api'
+
+export default function CertificateView() {
+  const { id } = useParams()
+  const toast = useToast()
+  const { settings } = useSettings()
+  const { data: c, error, reload } = useLoad(() => get('/certificates/' + id), [id])
+  const send = async (kind) => {
+    try {
+      const r = await get(`/certificates/${id}/share`)
+      openLink(kind === 'sms' ? r.sms : r.whatsapp)
+      await post(`/certificates/${id}/sent`, { via: kind === 'sms' ? 'SMS' : 'WhatsApp' })
+      reload()
+    } catch (e) { toast(e.message, 'err') }
+  }
+  const print = (pdf) => { if (pdf) toast('Print window me "Save as PDF" chunein'); setTimeout(() => window.print(), pdf ? 600 : 0) }
+  return (
+    <>
+      <TopBar title={'Jal Kshamta Pramaan Patra' + (c ? ' — ' + c.cert_no : '')} sub="Jaldhara letterhead par" />
+      <div className="content">
+        <ErrorBox error={error} />
+        {!c || !settings ? <Loading /> : (
+          <div className="split side">
+            <div style={{ overflowX: 'auto' }}><CertificateDoc c={c} b={settings} verifyUrl={c.verify_url} /></div>
+            <div className="card no-print" style={{ position: 'sticky', top: 10 }}>
+              <h3 style={{ fontSize: 15, marginBottom: 10 }}>Certificate ke saath</h3>
+              <div className="grid" style={{ gap: 8 }}>
+                <button className="btn" onClick={() => print(false)}>🖨 Print A4</button>
+                <button className="btn" onClick={() => print(true)}>⬇ PDF</button>
+                <button className="btn green" onClick={() => send('wa')}>💬 Send on WhatsApp</button>
+                <button className="btn" onClick={() => send('sms')}>✉ SMS</button>
+                <Link className="btn" to={`/certificates/${id}/edit`}>✎ Edit</Link>
+                <a className="btn" href={c.verify_url} target="_blank" rel="noreferrer">🔗 QR page dekhein</a>
+                {c.sent_via && <div className="ok-msg small">{c.sent_via} par bheja gaya ✓</div>}
+                {c.drilling_video && <video src={fileUrl(c.drilling_video)} controls preload="metadata" style={{ width: '100%', borderRadius: 8 }} />}
+                {c.pump_video && <video src={fileUrl(c.pump_video)} controls preload="metadata" style={{ width: '100%', borderRadius: 8 }} />}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  )
+}
