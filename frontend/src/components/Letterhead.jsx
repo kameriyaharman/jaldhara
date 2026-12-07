@@ -40,6 +40,7 @@ const LBL = [
   ['केसिंग पाइप', 'casing'], ['रिग घंटे', 'rig_hours'],
   ['डेवलपमेंट घंटे', 'dev_hours'], ['स्थिर जल स्तर', 'static_level'],
   ['समर्सिबल सेटअप', 'submersible_setup', (v, c) => [v, c.pump_details].filter(Boolean).join(' · ')], ['जल प्रवाह', 'water_flow'],
+  ['डीलर', 'dealer_name'], ['ऑपरेटर', 'operator_name'],
   ['पानी की गुणवत्ता', 'water_quality'], ['GPS', 'lat', (v, c) => v ? `${Number(v).toFixed(4)}, ${Number(c.lng).toFixed(4)}` : ''],
 ]
 

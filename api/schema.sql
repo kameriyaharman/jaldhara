@@ -241,6 +241,8 @@ CREATE TABLE IF NOT EXISTS certificates (
   borewell_size VARCHAR(20) NULL,
   submersible_setup VARCHAR(20) NULL,
   pump_details VARCHAR(150) NULL,
+  dealer_name VARCHAR(150) NULL,
+  operator_name VARCHAR(150) NULL,
   lat DECIMAL(10,6) NULL,
   lng DECIMAL(10,6) NULL,
   strata MEDIUMTEXT NULL,

@@ -88,9 +88,19 @@ function all_settings(bool $includeSecrets = false): array {
     return $s;
 }
 
+/** Small column additions for databases created by an older version. */
+function migrate_schema(): void {
+    $v = (int) (val("SELECT v FROM settings WHERE k='schema_v'") ?: 1);
+    if ($v >= 2) return;
+    foreach (['dealer_name', 'operator_name'] as $c) {
+        try { db()->exec("ALTER TABLE certificates ADD COLUMN $c VARCHAR(150) NULL"); } catch (Throwable $e) {} // already there
+    }
+    q("REPLACE INTO settings (k,v) VALUES ('schema_v','2')");
+}
+
 /** Create tables + first admin if the database is empty. Safe to call on every request. */
 function ensure_installed(): void {
-    try { val('SELECT 1 FROM users LIMIT 1'); return; } catch (Throwable $e) {}
+    try { val('SELECT 1 FROM users LIMIT 1'); migrate_schema(); return; } catch (Throwable $e) {}
     $sql = file_get_contents(__DIR__ . '/../schema.sql');
     foreach (array_filter(array_map('trim', preg_split('/;\s*\n/', preg_replace('/^--.*$/m', '', $sql)))) as $stmt) db()->exec($stmt);
     $pass = cfg('admin_password', 'admin123');

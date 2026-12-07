@@ -18,6 +18,8 @@ export default function CertificateForm() {
   const [cust, setCust] = useState(null)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const [people, setPeople] = useState({ dealers: [], operators: [] })
+  useEffect(() => { get('/certificates/people').then(setPeople).catch(() => {}) }, [])
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }))
 
   const loadPrefill = async (params) => {
@@ -72,7 +74,12 @@ export default function CertificateForm() {
             <Select label="जिला" value={f.c_district} onChange={set('c_district')} options={m.district || []} allowNew />
             <Select label="राज्य" value={f.c_state} onChange={set('c_state')} options={m.state || []} allowNew />
             <Input label="दिनांक" type="date" value={f.cert_date} onChange={set('cert_date')} />
+            {id && <Input label="क्रमांक" value={f.cert_no} onChange={set('cert_no')} />}
+            <Input label="डीलर का नाम" placeholder="टाइप करें" value={f.dealer_name} onChange={set('dealer_name')} list="dealers" />
+            <Input label="ऑपरेटर का नाम" placeholder="टाइप करें" value={f.operator_name} onChange={set('operator_name')} list="operators" />
           </div>
+          <datalist id="dealers">{people.dealers.map((n) => <option key={n} value={n} />)}</datalist>
+          <datalist id="operators">{people.operators.map((n) => <option key={n} value={n} />)}</datalist>
           <VillageList />
 
           <div className="form-sec">2. बोरवेल विवरण</div>

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 const CERT_FIELDS = ['customer_id', 'borewell_id', 'sale_id', 'cert_date', 'status', 'c_name', 'c_father', 'c_caste', 'c_mobile', 'c_village', 'c_block', 'c_district', 'c_state',
     'permit_no', 'khasra_no', 'total_depth', 'casing', 'rig_hours', 'dev_hours', 'static_level', 'water_flow', 'water_quality', 'machine_capacity', 'borewell_size',
-    'submersible_setup', 'pump_details', 'lat', 'lng', 'remarks', 'drilling_video', 'pump_video'];
+    'submersible_setup', 'pump_details', 'dealer_name', 'operator_name', 'lat', 'lng', 'remarks', 'drilling_video', 'pump_video'];
 
 function load_cert(int $id): array {
     $c = row('SELECT ct.*, s.job_no, s.bill_no FROM certificates ct LEFT JOIN sales s ON s.id=ct.sale_id WHERE ct.id=?', [$id]);
@@ -72,6 +72,15 @@ route('GET', '/certificates/prefill', function () {
     return $d;
 });
 
+// Earlier dealer / operator names, for quick pick in the form.
+route('GET', '/certificates/people', function () {
+    require_user();
+    return [
+        'dealers' => array_column(rows("SELECT DISTINCT dealer_name n FROM certificates WHERE dealer_name<>'' ORDER BY n LIMIT 200"), 'n'),
+        'operators' => array_column(rows("SELECT DISTINCT operator_name n FROM certificates WHERE operator_name<>'' ORDER BY n LIMIT 200"), 'n'),
+    ];
+});
+
 route('GET', '/certificates/{id}', fn($id) => (require_user()) ? load_cert((int) $id) : null);
 
 route('POST', '/certificates', function () {
@@ -96,6 +105,11 @@ route('PUT', '/certificates/{id}', function ($id) {
     $old = row('SELECT * FROM certificates WHERE id=?', [$id]);
     if (!$old) fail('Certificate nahi mila', 404);
     $d = pick($in, CERT_FIELDS);
+    $no = trim((string) ($in['cert_no'] ?? ''));
+    if ($no !== '' && $no !== $old['cert_no']) {
+        if (val('SELECT id FROM certificates WHERE cert_no=? AND id<>?', [$no, $id])) fail("Krmank $no pehle se kisi aur certificate me hai");
+        $d['cert_no'] = $no;
+    }
     if (isset($in['strata'])) $d['strata'] = json_encode(array_values(array_filter($in['strata'], fn($r) => ($r['layer'] ?? '') !== '')), JSON_UNESCAPED_UNICODE);
     db()->beginTransaction();
     $d['borewell_id'] = sync_cert_to_records($d + $old, (int) ($d['customer_id'] ?? $old['customer_id']), $old['borewell_id'] ? (int) $old['borewell_id'] : (!empty($d['borewell_id']) ? (int) $d['borewell_id'] : null));
