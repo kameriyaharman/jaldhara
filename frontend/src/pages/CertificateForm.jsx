@@ -54,10 +54,10 @@ export default function CertificateForm() {
     } catch (e) { setErr(e.message) } finally { setBusy(false) }
   }
 
-  if (!f) return <><TopBar title="Water capacity certificate — entry" /><div className="content"><ErrorBox error={err} /><Loading /></div></>
+  if (!f) return <><TopBar title="जल क्षमता प्रमाण पत्र — entry" /><div className="content"><ErrorBox error={err} /><Loading /></div></>
   return (
     <>
-      <TopBar title="Water capacity certificate — entry" sub={`जल क्षमता प्रमाण पत्र · ${f.cert_no || ''}${f.job_no ? ' · ' + f.job_no : ''}`} />
+      <TopBar title="जल क्षमता प्रमाण पत्र — entry" sub={`Water capacity certificate · ${f.cert_no || ''}${f.job_no ? ' · ' + f.job_no : ''}`} />
       <div className="content hi">
         <div className="card">
           <div className="form-sec">1. ग्राहक विवरण</div>

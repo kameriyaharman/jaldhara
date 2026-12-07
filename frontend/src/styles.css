@@ -57,7 +57,7 @@ h1, h2, h3, h4 { margin: 0; }
 .sidebar.light .brand { background: #fff; }
 .nav { padding: 6px 10px 20px; }
 .nav-sec { font-size: 10px; letter-spacing: 1.4px; color: #7f95b1; font-weight: 700; margin: 16px 10px 6px; text-transform: uppercase; }
-.nav a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; color: #d3deeb; border-radius: 8px; font-weight: 500; font-size: 13.5px; }
+.nav a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; white-space: nowrap; color: #d3deeb; border-radius: 8px; font-weight: 500; font-size: 13.5px; }
 .nav a:hover { background: var(--navy-2); }
 .nav a.active { background: var(--blue); color: #fff; font-weight: 600; }
 .nav a .ic { width: 18px; text-align: center; }

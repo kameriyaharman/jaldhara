@@ -21,7 +21,7 @@ export default function CertificateView() {
   const print = (pdf) => { if (pdf) toast('Print window me "Save as PDF" chunein'); setTimeout(() => window.print(), pdf ? 600 : 0) }
   return (
     <>
-      <TopBar title={'Jal Kshamta Pramaan Patra' + (c ? ' — ' + c.cert_no : '')} sub="Jaldhara letterhead par" />
+      <TopBar title={'जल क्षमता प्रमाण पत्र' + (c ? ' — ' + c.cert_no : '')} sub="Jaldhara letterhead par" />
       <div className="content">
         <ErrorBox error={error} />
         {!c || !settings ? <Loading /> : (

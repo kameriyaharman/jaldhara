@@ -6,7 +6,7 @@ const NAV = [
   { to: '/', ic: '▦', label: 'Dashboard', end: true },
   { to: '/customers', ic: '👥', label: 'Customer Database' },
   { sec: 'Work' },
-  { to: '/certificates', ic: '📜', label: 'Jal Kshamta Pramaan Patra' },
+  { to: '/certificates', ic: '📜', label: 'जल क्षमता प्रमाण पत्र' },
   { to: '/sales/new', ic: '🛠', label: 'Sales Entry' },
   { to: '/purchases/new', ic: '🛒', label: 'Purchase Entry' },
   { to: '/stock', ic: '📦', label: 'Stock' },

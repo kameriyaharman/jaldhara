@@ -15,7 +15,7 @@ export default function Certificates() {
   const { data: d, error } = useLoad(() => get('/certificates' + qs({ search: ds, page, per })), [ds, page, per])
   return (
     <>
-      <TopBar title="Water capacity certificate" sub={d ? `${d.issued} issued · ${d.pending.length} pending test` : ''}>
+      <TopBar title="जल क्षमता प्रमाण पत्र" sub={d ? `${d.issued} issued · ${d.pending.length} pending test` : ''}>
         <Link className="btn primary" to="/certificates/new">＋ New certificate</Link>
       </TopBar>
       <div className="content">
