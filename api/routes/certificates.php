@@ -54,7 +54,7 @@ function pending_tests(): array {
 /** Pre-filled values for a new certificate from a job or a customer. */
 route('GET', '/certificates/prefill', function () {
     require_user();
-    $d = ['cert_no' => next_no('certificates', 'cert_no', setting('prefix_cert')), 'cert_date' => date('Y-m-d'), 'c_state' => setting('state')];
+    $d = ['cert_no' => next_no('certificates', 'cert_no', setting('prefix_cert'), 2), 'cert_date' => date('Y-m-d'), 'c_state' => setting('state')];
     $sale = qs('sale_id') ? row('SELECT * FROM sales WHERE id=?', [qs('sale_id')]) : null;
     $cid = $sale['customer_id'] ?? qs('customer_id');
     if ($cid && ($c = row('SELECT * FROM customers WHERE id=?', [$cid]))) {
@@ -83,7 +83,7 @@ route('POST', '/certificates', function () {
     $d['strata'] = json_encode(array_values(array_filter($in['strata'] ?? [], fn($r) => ($r['layer'] ?? '') !== '')), JSON_UNESCAPED_UNICODE);
     db()->beginTransaction();
     $d['borewell_id'] = sync_cert_to_records($d, (int) $d['customer_id'], !empty($d['borewell_id']) ? (int) $d['borewell_id'] : null);
-    $d['cert_no'] = next_no('certificates', 'cert_no', setting('prefix_cert'));
+    $d['cert_no'] = next_no('certificates', 'cert_no', setting('prefix_cert'), 2);
     $d['verify_token'] = token(16);
     $id = insert('certificates', $d);
     db()->commit();

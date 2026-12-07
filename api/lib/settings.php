@@ -26,7 +26,7 @@ function default_settings(): array {
         'prefix_sale' => 'JB/S/',
         'prefix_estimate' => 'JB/E/',
         'prefix_job' => 'JB-',
-        'prefix_cert' => 'JK-',
+        'prefix_cert' => 'JDB-',
         'masters' => json_encode([
             'machine_capacity' => ['1200-330', '1100-200', '600-200'],
             'borewell_size' => ['4.5"', '5"', '6"', '6.5"', '7"'],
