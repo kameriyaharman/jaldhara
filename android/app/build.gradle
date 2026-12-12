@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.jaldhara.crm'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.jaldhara.crm'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+        // The CRM address the app opens. Change here if the site moves (e.g. to your own domain).
+        buildConfigField 'String', 'CRM_URL', '"https://crm-production-6fc50322.up.railway.app/"'
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        release { minifyEnabled false }   // signed outside Gradle (see android/README.md)
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
