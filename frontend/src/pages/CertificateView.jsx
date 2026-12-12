@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { get, post } from '../lib/api'
 import { ErrorBox, Loading, openLink, useLoad, useSettings, useToast } from '../components/ui'
@@ -10,6 +11,8 @@ export default function CertificateView() {
   const toast = useToast()
   const { settings } = useSettings()
   const { data: c, error, reload } = useLoad(() => get('/certificates/' + id), [id])
+  const [lh, setLh] = useState(true)
+  useEffect(() => { if (settings) setLh(settings.cert_print_mode !== 'full') }, [settings])
   const send = async (kind) => {
     try {
       const r = await get(`/certificates/${id}/share`)
@@ -21,16 +24,21 @@ export default function CertificateView() {
   const print = (pdf) => { if (pdf) toast('Print window me "Save as PDF" chunein'); setTimeout(() => window.print(), pdf ? 600 : 0) }
   return (
     <>
-      <TopBar title={'जल क्षमता प्रमाण पत्र' + (c ? ' — ' + c.cert_no : '')} sub="Jaldhara letterhead par" />
+      <TopBar title={'जल क्षमता प्रमाण पत्र' + (c ? ' — ' + c.cert_no : '')} sub="F4 page" />
       <div className="content">
         <ErrorBox error={error} />
         {!c || !settings ? <Loading /> : (
           <div className="split side">
-            <div style={{ overflowX: 'auto' }}><CertificateDoc c={c} b={settings} verifyUrl={c.verify_url} /></div>
+            <div style={{ overflowX: 'auto' }}><CertificateDoc c={c} b={settings} verifyUrl={c.verify_url} onLetterhead={lh} /></div>
             <div className="card no-print" style={{ position: 'sticky', top: 10 }}>
               <h3 style={{ fontSize: 15, marginBottom: 10 }}>Certificate ke saath</h3>
               <div className="grid" style={{ gap: 8 }}>
-                <button className="btn" onClick={() => print(false)}>🖨 Print A4</button>
+                <div className="seg">
+                  <button className={'btn sm' + (lh ? ' primary' : '')} onClick={() => setLh(true)}>Chhape letterhead par</button>
+                  <button className={'btn sm' + (!lh ? ' primary' : '')} onClick={() => setLh(false)}>Saada kagaz</button>
+                </div>
+                <div className="small muted">{lh ? 'Sirf beech ka likha chhapega — apna letterhead kagaz printer me lagayein.' : 'Poora design (letterhead ke saath) chhapega.'}</div>
+                <button className="btn primary" onClick={() => print(false)}>🖨 Print (F4)</button>
                 <button className="btn" onClick={() => print(true)}>⬇ PDF</button>
                 <button className="btn green" onClick={() => send('wa')}>💬 Send on WhatsApp</button>
                 <button className="btn" onClick={() => send('sms')}>✉ SMS</button>

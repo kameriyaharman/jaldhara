@@ -23,6 +23,12 @@ function default_settings(): array {
         'bank_details' => '',
         'bill_terms' => 'Pump warranty 1 year · cable as per company',
         'letterhead_image' => '',
+        // Certificate on pre-printed letterhead paper (F4): positions in mm from the top / bottom of the sheet
+        'cert_print_mode' => 'letterhead',
+        'lh_meta_top' => '60',
+        'lh_content_top' => '76',
+        'lh_content_bottom' => '64',
+        'lh_qr_top' => '266',
         'side_image_left' => '',
         'side_image_right' => '',
         'prefix_sale' => 'JB/S/',

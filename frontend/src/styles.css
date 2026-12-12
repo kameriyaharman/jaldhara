@@ -309,11 +309,25 @@ textarea.input { resize: vertical; min-height: 70px; }
 
 .scan-box { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding: 12px; margin-bottom: 14px; border: 1.5px dashed #90b4e6; border-radius: 10px; background: #f3f8ff; }
 
+/* Certificate on the client's own pre-printed letterhead paper: only the middle content is printed. */
+.doc-page.cert.lh-paper { padding: var(--lh-top) 13mm var(--lh-bottom); }
+.lh-paper .cert-meta { position: absolute; top: var(--lh-meta); left: 22mm; right: 9mm; margin: 0; }
+.lh-paper .cert-meta .lbl { display: none; }
+.lh-paper .cert-slogan, .lh-paper .cert-for { display: none; }
+.lh-paper .cert-qr { position: absolute; top: var(--lh-qr); left: 50%; transform: translateX(-50%); z-index: 2; background: #fff; padding: 2px 4px; }
+.lh-paper .cert-sign { min-height: 0; }
+.seg { display: flex; gap: 6px; }
+.seg .btn { flex: 1; }
+.lh-guide { position: absolute; left: 0; right: 0; display: grid; place-items: center; border: 1.5px dashed #b0bec5; background: repeating-linear-gradient(45deg, #f5f7fa, #f5f7fa 8px, #eef2f6 8px, #eef2f6 16px); color: #78909c; font-size: 13px; font-weight: 600; }
+.lh-guide.top { top: 0; height: calc(var(--lh-meta) - 2mm); }
+.lh-guide.bottom { bottom: 0; height: calc(var(--lh-bottom) - 4mm); }
+
 /* Print: always the full desktop layout, certificate on one F4 sheet (phones would otherwise print the mobile layout). */
 @media print {
   @page f4 { size: 215.9mm 330.2mm; margin: 0; }
   html, body, #root, .app, .main, .content { height: auto !important; min-height: 0 !important; padding-bottom: 0 !important; }
   .split.side > :not(:first-child) { display: none !important; }
+  .doc-page.cert.lh-paper { padding: var(--lh-top) 13mm var(--lh-bottom) !important; }
   .doc-page.cert { page: f4; break-after: avoid; break-inside: avoid; width: 215.9mm !important; height: 329.5mm !important; min-height: 0 !important; zoom: 1 !important; padding: 9mm 13mm 8mm !important; }
   .doc-page .lh-side { flex-basis: 130px !important; }
   .doc-page .lh-side svg, .doc-page .lh-side img { width: 130px !important; height: auto !important; }

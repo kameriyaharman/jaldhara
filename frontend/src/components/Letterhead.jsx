@@ -44,18 +44,30 @@ const LBL = [
   ['ऑपरेटर', 'operator_name'],
 ]
 
+/** Positions (mm from the top of an F4 sheet) of the client's pre-printed letterhead paper. */
+const mm = (v, d) => (Number(v) > 0 ? Number(v) : d) + 'mm'
+const lhVars = (b) => ({
+  '--lh-meta': mm(b.lh_meta_top, 60), '--lh-top': mm(b.lh_content_top, 76),
+  '--lh-bottom': mm(b.lh_content_bottom, 64), '--lh-qr': mm(b.lh_qr_top, 266),
+})
+
 /** Jal Kshamta Pramaan Patra — laid out to fill one F4 (8.5 × 13 in) sheet. */
-export function CertificateDoc({ c, b, verifyUrl }) {
+export function CertificateDoc({ c, b, verifyUrl, onLetterhead }) {
   const cells = LBL.map(([l, k, fmt]) => [l, fmt ? fmt(c[k], c) : c[k]])
   const pairs = []
   for (let i = 0; i < cells.length; i += 2) pairs.push([cells[i], cells[i + 1]])
   return (
-    <div className="doc-page cert">
-      <div className="watermark">जलधारा</div>
-      <LetterheadTop b={b} />
+    <div className={'doc-page cert' + (onLetterhead ? ' lh-paper' : '')} style={onLetterhead ? lhVars(b) : undefined}>
+      {onLetterhead ? <>
+        <div className="lh-guide top no-print">पहले से छपा लेटरहेड (ये हिस्सा प्रिंट नहीं होगा)</div>
+        <div className="lh-guide bottom no-print">पहले से छपा नीचे का हिस्सा</div>
+      </> : <>
+        <div className="watermark">जलधारा</div>
+        <LetterheadTop b={b} />
+      </>}
       <div className="cert-main">
         <div>
-          <div className="cert-meta"><span>क्रमांक {c.cert_no}</span><span>दिनांक {dmy(c.cert_date, 'hi')}</span></div>
+          <div className="cert-meta"><span><span className="lbl">क्रमांक </span>{c.cert_no}</span><span><span className="lbl">दिनांक </span>{dmy(c.cert_date, 'hi')}</span></div>
           <div className="cert-title">जल क्षमता प्रमाण पत्र</div>
         </div>
         <div className="cert-body">
@@ -81,12 +93,12 @@ export function CertificateDoc({ c, b, verifyUrl }) {
           </div>
         </div>
         <div className="cert-sign">
-          <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 600, color: '#0d47a1' }}>💧🤲<br />{b.slogan_hi}</div>
-          <div style={{ textAlign: 'center', fontSize: 10 }}>{verifyUrl && <QR text={verifyUrl} size={96} />}<br />QR · verify + video</div>
-          <div style={{ textAlign: 'center', fontWeight: 700, fontSize: 14 }}><br /><br />वास्ते/<br />{b.business_name_hi?.replace('&', 'एण्ड')}</div>
+          <div className="cert-slogan" style={{ textAlign: 'center', fontSize: 13, fontWeight: 600, color: '#0d47a1' }}>💧🤲<br />{b.slogan_hi}</div>
+          <div className="cert-qr" style={{ textAlign: 'center', fontSize: 10 }}>{verifyUrl && <QR text={verifyUrl} size={onLetterhead ? 80 : 96} />}<br />QR · verify + video</div>
+          <div className="cert-for" style={{ textAlign: 'center', fontWeight: 700, fontSize: 14 }}><br /><br />वास्ते/<br />{b.business_name_hi?.replace('&', 'एण्ड')}</div>
         </div>
       </div>
-      <LetterheadBottom b={b} />
+      {!onLetterhead && <LetterheadBottom b={b} />}
     </div>
   )
 }

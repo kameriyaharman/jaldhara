@@ -114,6 +114,15 @@ export default function Settings({ user }) {
               <VideoUpload label="Left side photo — borewell machine (khaali chhodein to default chitra)" accept="image/*" value={f.side_image_left} onChange={set('side_image_left')} />
               <VideoUpload label="Right side photo — motor pump (khaali chhodein to default chitra)" accept="image/*" value={f.side_image_right} onChange={set('side_image_right')} />
             </div>
+            <div className="form-sec">Certificate print — chhape hue letterhead kagaz par (F4)</div>
+            <div className="small muted" style={{ marginBottom: 8 }}>Kagaz ke upar se kitne millimeter niche chhapna hai. Print thoda upar aaye to number badhaiye, niche aaye to ghataiye.</div>
+            <div className="grid g4">
+              <Select label="Default print" value={f.cert_print_mode} onChange={set('cert_print_mode')} placeholder="" options={[{ value: 'letterhead', label: 'Chhape letterhead par' }, { value: 'full', label: 'Saada kagaz (poora design)' }]} />
+              <Input label="Krmank / dinank line (mm upar se)" type="number" value={f.lh_meta_top} onChange={set('lh_meta_top')} />
+              <Input label="Likhai shuru (mm upar se)" type="number" value={f.lh_content_top} onChange={set('lh_content_top')} />
+              <Input label="Niche khaali jagah (mm)" type="number" value={f.lh_content_bottom} onChange={set('lh_content_bottom')} />
+              <Input label="QR code (mm upar se)" type="number" value={f.lh_qr_top} onChange={set('lh_qr_top')} />
+            </div>
             {saveBtn}
           </div>
         )}
