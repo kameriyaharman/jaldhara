@@ -119,6 +119,8 @@ export default function Settings({ user }) {
             <div className="grid g4">
               <Select label="Default print" value={f.cert_print_mode} onChange={set('cert_print_mode')} placeholder="" options={[{ value: 'letterhead', label: 'Chhape letterhead par' }, { value: 'full', label: 'Saada kagaz (poora design)' }]} />
               <Input label="Krmank / dinank line (mm upar se)" type="number" value={f.lh_meta_top} onChange={set('lh_meta_top')} />
+              <Input label="Krmank — baayein se (mm)" type="number" value={f.lh_no_left} onChange={set('lh_no_left')} />
+              <Input label="Dinank — daayein se (mm)" type="number" value={f.lh_date_right} onChange={set('lh_date_right')} />
               <Input label="Likhai shuru (mm upar se)" type="number" value={f.lh_content_top} onChange={set('lh_content_top')} />
               <Input label="Niche khaali jagah (mm)" type="number" value={f.lh_content_bottom} onChange={set('lh_content_bottom')} />
               <Input label="QR code (mm upar se)" type="number" value={f.lh_qr_top} onChange={set('lh_qr_top')} />

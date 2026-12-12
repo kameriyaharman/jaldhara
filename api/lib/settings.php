@@ -25,7 +25,9 @@ function default_settings(): array {
         'letterhead_image' => '',
         // Certificate on pre-printed letterhead paper (F4): positions in mm from the top / bottom of the sheet
         'cert_print_mode' => 'letterhead',
-        'lh_meta_top' => '66',
+        'lh_meta_top' => '69',
+        'lh_no_left' => '22',
+        'lh_date_right' => '3',
         'lh_content_top' => '76',
         'lh_content_bottom' => '64',
         'lh_qr_top' => '266',

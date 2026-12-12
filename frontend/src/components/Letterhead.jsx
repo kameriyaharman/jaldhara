@@ -47,8 +47,8 @@ const LBL = [
 /** Positions (mm from the top of an F4 sheet) of the client's pre-printed letterhead paper. */
 const mm = (v, d) => (Number(v) > 0 ? Number(v) : d) + 'mm'
 const lhVars = (b) => ({
-  '--lh-meta': mm(b.lh_meta_top, 66), '--lh-top': mm(b.lh_content_top, 76),
-  '--lh-bottom': mm(b.lh_content_bottom, 64), '--lh-qr': mm(b.lh_qr_top, 266),
+  '--lh-meta': mm(b.lh_meta_top, 69), '--lh-top': mm(b.lh_content_top, 76),
+  '--lh-bottom': mm(b.lh_content_bottom, 64), '--lh-no-left': mm(b.lh_no_left, 22), '--lh-date-right': mm(b.lh_date_right, 3), '--lh-qr': mm(b.lh_qr_top, 266),
 })
 
 /** Jal Kshamta Pramaan Patra — laid out to fill one F4 (8.5 × 13 in) sheet. */

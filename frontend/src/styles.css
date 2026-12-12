@@ -311,7 +311,7 @@ textarea.input { resize: vertical; min-height: 70px; }
 
 /* Certificate on the client's own pre-printed letterhead paper: only the middle content is printed. */
 .doc-page.cert.lh-paper { padding: var(--lh-top) 13mm var(--lh-bottom); }
-.lh-paper .cert-meta { position: absolute; top: var(--lh-meta); left: 22mm; right: 6mm; margin: 0; }
+.lh-paper .cert-meta { position: absolute; top: var(--lh-meta); left: var(--lh-no-left); right: var(--lh-date-right); margin: 0; font-size: 14px !important; }
 .lh-paper .cert-meta .lbl { display: none; }
 .lh-paper .cert-slogan, .lh-paper .cert-for { display: none; }
 .lh-paper .cert-qr { position: absolute; top: var(--lh-qr); left: 50%; transform: translateX(-50%); z-index: 2; background: #fff; padding: 2px 4px; }
