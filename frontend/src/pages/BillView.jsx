@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { del, fileUrl, get, post } from '../lib/api'
 import { dmy, inr, num, today } from '../lib/format'
 import { Badge, ErrorBox, Input, Loading, Modal, Select, openLink, useLoad, useSettings, useToast } from '../components/ui'
 import { TopBar, useUser } from '../components/Layout'
 import InvoiceDoc from '../components/InvoiceDoc'
+import { downloadBlob, isStandalone, nodeToPdf, shareBlob } from '../lib/pdf'
 
 function PaymentModal({ path, balance, onClose, onSaved }) {
   const [f, setF] = useState({ amount: balance > 0 ? Math.round(balance) : '', mode: 'Cash', pay_date: today(), note: '' })
@@ -50,7 +51,20 @@ export default function BillView({ kind }) {
   const share = async (via) => { try { const r = await get(`/sales/${id}/share`); openLink(via === 'sms' ? r.sms : r.whatsapp) } catch (e) { toast(e.message, 'err') } }
   const act = async (fn, msg) => { try { await fn(); toast(msg); reload() } catch (e) { toast(e.message, 'err') } }
   const delPayment = (p) => window.confirm('Payment hatayein?') && act(() => del('/payments/' + p.id), 'Payment hata diya')
+  const pdfRef = useRef()
+  const [pdfBusy, setPdfBusy] = useState(false)
+  const savePdf = async (shareIt) => {
+    setPdfBusy(true)
+    try {
+      const blob = await nodeToPdf(pdfRef.current.querySelector('.doc-page'), paper === 'thermal' ? { width: 80, height: 'auto' } : { width: 210, height: 297 })
+      const name = `${(s.bill_no || 'bill').replace(/[\\/]+/g, '-')}.pdf`
+      if (shareIt && await shareBlob(blob, name, s.bill_no)) return
+      downloadBlob(blob, name)
+      toast(shareIt ? 'Is phone me share nahi hota — PDF download ho gaya' : 'PDF download ho gaya — Downloads me dekhein')
+    } catch (e) { toast('PDF nahi bana: ' + e.message, 'err') } finally { setPdfBusy(false) }
+  }
   const print = () => {
+    if (isStandalone()) return savePdf(false) // installed phone app has no print window
     document.body.classList.toggle('thermal-print', paper === 'thermal')
     window.print()
   }
@@ -102,13 +116,16 @@ export default function BillView({ kind }) {
       <div className="content">
         <div className="split side">
           <div style={{ overflowX: 'auto' }}><InvoiceDoc s={s} b={settings} lang={lang} paper={paper} /></div>
+          <div className="pdf-render" ref={pdfRef} aria-hidden="true"><InvoiceDoc s={s} b={settings} lang={lang} paper={paper} /></div>
           <div className="grid no-print" style={{ alignContent: 'start' }}>
             <div className="card grid" style={{ gap: 8 }}>
               <div className="row">{s.status === 'cancelled' ? <Badge tone="red">Cancelled</Badge> : s.status === 'draft' ? <Badge>Draft</Badge> : est ? <Badge tone="blue">Estimate</Badge> : bal > 0.5 ? <Badge tone="red">Due {inr(bal)}</Badge> : <Badge tone="green">Paid</Badge>}
                 <div className="spacer" /><span className="small muted">{s.job_no}</span></div>
               <div className="chips"><button className={'chip' + (lang === 'en' ? ' on' : '')} onClick={() => setLang('en')}>English</button><button className={'chip' + (lang === 'hi' ? ' on' : '')} onClick={() => setLang('hi')}>हिंदी</button></div>
               <div className="chips"><button className={'chip' + (paper === 'a4' ? ' on' : '')} onClick={() => setPaper('a4')}>A4</button><button className={'chip' + (paper === 'thermal' ? ' on' : '')} onClick={() => setPaper('thermal')}>Thermal 80mm</button></div>
-              <button className="btn" onClick={print}>🖨 Print / PDF</button>
+              <button className="btn" disabled={pdfBusy} onClick={print}>🖨 Print</button>
+              <button className="btn" disabled={pdfBusy} onClick={() => savePdf(false)}>{pdfBusy ? 'PDF ban raha hai…' : '⬇ PDF download'}</button>
+              <button className="btn" disabled={pdfBusy} onClick={() => savePdf(true)}>📤 PDF share</button>
               <button className="btn green" onClick={() => share('wa')}>💬 WhatsApp (bill + UPI link)</button>
               <button className="btn" onClick={() => share('sms')}>✉ SMS</button>
               {s.status !== 'cancelled' && <Link className="btn" to={`/sales/${id}/edit`}>✎ Edit</Link>}

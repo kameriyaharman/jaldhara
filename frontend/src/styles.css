@@ -339,3 +339,16 @@ textarea.input { resize: vertical; min-height: 70px; }
   .doc-page.cert { width: 100%; height: auto; min-height: auto; }
   .cert-two { grid-template-columns: 1fr; }
 }
+
+/* Off-screen copy used to make PDF files: always the full desktop layout, even on phones. */
+.pdf-render { position: fixed; left: -10000px; top: 0; width: 240mm; z-index: -1; pointer-events: none; }
+.pdf-render .doc-page:not(.thermal) { box-shadow: none !important; margin: 0 !important; zoom: 1 !important; width: 210mm !important; min-height: 297mm !important; padding: 10mm 12mm !important; }
+.pdf-render .doc-page:not(.cert):not(.thermal) .lh-bottom { position: absolute !important; margin-top: 0 !important; }
+.pdf-render .doc-page.cert { width: 215.9mm !important; height: 330.2mm !important; min-height: 0 !important; padding: 9mm 13mm 8mm !important; }
+.pdf-render .doc-page.cert.lh-paper { padding: var(--lh-top) 13mm var(--lh-bottom) !important; }
+.pdf-render .lh-side { flex-basis: 130px !important; }
+.pdf-render .lh-side svg, .pdf-render .lh-side img { width: 130px !important; height: auto !important; }
+.pdf-render .lh-brand .big { font-size: 54px !important; }
+.pdf-render .lh-brand .big span { font-size: 34px !important; }
+.pdf-render .cert-two { grid-template-columns: 1fr 1fr !important; }
+.pdf-render .g2, .pdf-render .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
