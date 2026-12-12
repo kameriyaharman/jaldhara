@@ -5,7 +5,7 @@ import { ErrorBox, Loading, openLink, useLoad, useSettings, useToast } from '../
 import { TopBar } from '../components/Layout'
 import { CertificateDoc } from '../components/Letterhead'
 import { fileUrl } from '../lib/api'
-import { downloadBlob, isStandalone, nodeToPdf, shareBlob } from '../lib/pdf'
+import { appPrint, downloadBlob, isStandalone, nodeToPdf, shareBlob } from '../lib/pdf'
 
 export default function CertificateView() {
   const { id } = useParams()
@@ -36,7 +36,7 @@ export default function CertificateView() {
     } catch (e) { toast('PDF nahi bana: ' + e.message, 'err') } finally { setPdfBusy(false) }
   }
   // The installed phone app can't open a print window: give the PDF file to print from instead.
-  const print = () => (isStandalone() ? savePdf(false) : window.print())
+  const print = () => (appPrint(c.cert_no) || (isStandalone() ? savePdf(false) : window.print()))
   return (
     <>
       <TopBar title={'जल क्षमता प्रमाण पत्र' + (c ? ' — ' + c.cert_no : '')} sub="F4 page" />

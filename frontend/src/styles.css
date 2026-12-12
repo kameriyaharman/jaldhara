@@ -325,6 +325,7 @@ textarea.input { resize: vertical; min-height: 70px; }
 /* Print: always the full desktop layout, certificate on one F4 sheet (phones would otherwise print the mobile layout). */
 @media print {
   @page f4 { size: 215.9mm 330.2mm; margin: 0; }
+  .pdf-render { display: none !important; }
   html, body, #root, .app, .main, .content { height: auto !important; min-height: 0 !important; padding-bottom: 0 !important; }
   .split.side > :not(:first-child) { display: none !important; }
   .doc-page.cert.lh-paper { padding: var(--lh-top) 13mm var(--lh-bottom) !important; }

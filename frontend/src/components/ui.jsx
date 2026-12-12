@@ -169,4 +169,8 @@ export function useDebounced(value, ms = 300) {
 }
 
 /** Open WhatsApp / SMS link in a new tab (works on phone: opens the app). */
-export function openLink(url) { window.open(url, '_blank', 'noopener') }
+export function openLink(url) {
+  // Inside the Android app the page itself navigates; the app opens WhatsApp / SMS in their own apps.
+  if (window.JaldharaApp) window.location.href = url
+  else window.open(url, '_blank', 'noopener')
+}

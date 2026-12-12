@@ -5,7 +5,7 @@ import { dmy, inr, num, today } from '../lib/format'
 import { Badge, ErrorBox, Input, Loading, Modal, Select, openLink, useLoad, useSettings, useToast } from '../components/ui'
 import { TopBar, useUser } from '../components/Layout'
 import InvoiceDoc from '../components/InvoiceDoc'
-import { downloadBlob, isStandalone, nodeToPdf, shareBlob } from '../lib/pdf'
+import { appPrint, downloadBlob, isStandalone, nodeToPdf, shareBlob } from '../lib/pdf'
 
 function PaymentModal({ path, balance, onClose, onSaved }) {
   const [f, setF] = useState({ amount: balance > 0 ? Math.round(balance) : '', mode: 'Cash', pay_date: today(), note: '' })
@@ -64,8 +64,9 @@ export default function BillView({ kind }) {
     } catch (e) { toast('PDF nahi bana: ' + e.message, 'err') } finally { setPdfBusy(false) }
   }
   const print = () => {
-    if (isStandalone()) return savePdf(false) // installed phone app has no print window
     document.body.classList.toggle('thermal-print', paper === 'thermal')
+    if (appPrint(s.bill_no)) return // Android app: phone's own print screen
+    if (isStandalone()) return savePdf(false) // home-screen web app has no print window
     window.print()
   }
 

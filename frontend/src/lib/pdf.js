@@ -35,7 +35,18 @@ export async function nodeToPdf(node, { width = 210, height = 297 } = {}) {
   return pdf.output('blob')
 }
 
+/** The Android app (android/ folder) exposes window.JaldharaApp for saving, sharing and printing. */
+export const inApp = () => typeof window !== 'undefined' && !!window.JaldharaApp
+
+const toBase64 = (blob) => new Promise((ok, bad) => {
+  const r = new FileReader()
+  r.onload = () => ok(String(r.result).split(',')[1])
+  r.onerror = bad
+  r.readAsDataURL(blob)
+})
+
 export function downloadBlob(blob, name) {
+  if (inApp()) { toBase64(blob).then((b) => window.JaldharaApp.saveFile(name, blob.type || 'application/pdf', b)); return }
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove()
@@ -44,6 +55,7 @@ export function downloadBlob(blob, name) {
 
 /** Share the PDF file (WhatsApp etc.) where the phone supports it. Returns false if not supported. */
 export async function shareBlob(blob, name, title) {
+  if (inApp()) { window.JaldharaApp.shareFile(name, blob.type || 'application/pdf', await toBase64(blob), title || ''); return true }
   const file = new File([blob], name, { type: 'application/pdf' })
   if (!navigator.canShare?.({ files: [file] })) return false
   try { await navigator.share({ files: [file], title }) } catch (e) { if (e?.name !== 'AbortError') throw e }
@@ -51,4 +63,5 @@ export async function shareBlob(blob, name, title) {
 }
 
 /** Installed phone app (home-screen) — window.print() does nothing there. */
+export const appPrint = (name) => { if (inApp()) { window.JaldharaApp.print(name || 'Jaldhara'); return true } return false }
 export const isStandalone = () => window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true
