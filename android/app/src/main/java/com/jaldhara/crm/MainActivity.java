@@ -20,6 +20,7 @@ import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
@@ -79,6 +80,22 @@ public class MainActivity extends Activity {
         root.addView(bar, lp);
         setContentView(root);
         getWindow().setStatusBarColor(Color.parseColor("#0F2A4A"));
+        root.setBackgroundColor(Color.parseColor("#0F2A4A"));
+        web.setBackgroundColor(Color.WHITE);
+        // Android 15 draws apps under the status / navigation bars: keep the CRM (and its ☰ menu)
+        // below the status bar and above the keyboard / gesture bar.
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            int l, t, r, b;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                l = i.left; t = i.top; r = i.right; b = i.bottom;
+            } else {
+                l = insets.getSystemWindowInsetLeft(); t = insets.getSystemWindowInsetTop();
+                r = insets.getSystemWindowInsetRight(); b = insets.getSystemWindowInsetBottom();
+            }
+            v.setPadding(l, t, r, b);
+            return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : insets.consumeSystemWindowInsets();
+        });
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
