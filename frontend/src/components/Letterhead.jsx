@@ -47,7 +47,7 @@ const LBL = [
 /** Positions (mm from the top of an F4 sheet) of the client's pre-printed letterhead paper. */
 const mm = (v, d) => (Number(v) > 0 ? Number(v) : d) + 'mm'
 const lhVars = (b) => ({
-  '--lh-meta': mm(b.lh_meta_top, 60), '--lh-top': mm(b.lh_content_top, 76),
+  '--lh-meta': mm(b.lh_meta_top, 68), '--lh-top': mm(b.lh_content_top, 76),
   '--lh-bottom': mm(b.lh_content_bottom, 64), '--lh-qr': mm(b.lh_qr_top, 266),
 })
 
